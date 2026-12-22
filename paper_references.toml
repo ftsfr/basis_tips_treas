@@ -19,9 +19,14 @@ lessons_learned = [
 ]
 data_sources = ["Daily prices for maturity-matched pairs of TIPS issues and Treasury bonds"]
 
-[Siriwardane2021]
+[Siriwardane2025]
 title = "Segmented Arbitrage"
-authors = "Emil Siriwardane, Adi Sunderam, and Jonathan Wallen"
-year = 2021
+authors = "Emil N. Siriwardane, Adi Sunderam, and Jonathan Wallen"
+year = 2025
+journal = "Journal of Finance"
+volume = 80
+number = 5
+pages = "2543-2590"
+doi = "10.1111/jofi.13469"
 description = "The paper identifies financial constraints that explain the persistence of TIPS-Treasury basis and other arbitrage opportunities."
-data_sources = ["TIPS prices", "Treasury bond prices", "Inflation swap data"]
+data_sources = ["Federal Reserve zero-coupon TIPS and Treasury yields", "Inflation swap data"]

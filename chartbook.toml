@@ -17,7 +17,7 @@ build = "doit"
 [notebooks.summary_basis_tips_treas]
 name = "summary_basis_tips_treas"
 description = "Summary statistics and visualization of TIPS-Treasury basis"
-path = "_output/summary_basis_tips_treas.ipynb"
+path = "_output/summary_basis_tips_treas_ipynb.ipynb"
 publishable = true
 
 [dataframes.ftsfr_tips_treasury_basis]
@@ -68,7 +68,7 @@ Measures the spread between TIPS-implied risk-free rates and nominal Treasury yi
 |--------|-------------|
 | unique_id | Tenor identifier (arb_2, arb_5, arb_10, arb_20) |
 | ds | Date |
-| y | Arbitrage spread in basis points |
+| y | Arbitrage spread in basis points, signed |
 
 ### Methodology
 
@@ -77,15 +77,34 @@ $$
 \\text{TIPS-implied RF} = 10000 × (e^{r_{real} + ln(1 + π)} - 1)
 $$
 
-Arbitrage spread:
+Arbitrage spread, with the nominal yield converted to annual compounding:
 $$
-\\text{Arb} = \\text{TIPS-implied RF} - \\text{Nominal Treasury}
+\\text{Arb} = \\text{TIPS-implied RF} - 10000 × (e^{y} - 1)
 $$
+
+The Fed's yields $r_{real}$ and $y$ are continuously compounded; the inflation swap rate $π$
+is compounded annually. All three are in decimals.
 
 ### Interpretation
 
 - Positive: TIPS appear cheap relative to nominals
 - Negative: TIPS appear expensive
+- Siriwardane, Sunderam and Wallen report absolute values. Take the absolute value of `y`
+  to compare.
+
+### Known limits
+
+- A day without a swap quote is missing, not filled: 92 days for the 2-year, 55 for the
+  5-year, 21 for the 10-year and 57 for the 20-year (July 2004 to May 2025).
+- The 10-year swap quote does not move from 2004-09-16 to 2004-10-19, except for one step
+  of half a basis point.
+- The 5-year swap quotes of 2007-08-24 and 2007-08-27 and the 10-year quote of 2007-08-27
+  look wrong. They are kept.
+- `arb_2` has a seasonal pattern: on average -3 bp in March and 32 bp in September
+  (2010-2024), probably because TIPS yields are not adjusted for the season in the CPI. It is
+  weaker for the 5-year and small for the 10-year and 20-year.
+- `arb_2` before 2005 rests on TIPS yields that the paper behind the Fed's curve does not
+  report. Use it with care.
 
 ### Data Sources
 

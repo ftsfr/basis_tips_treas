@@ -31,12 +31,14 @@ $$
 $$
 
 Where:
-- $r_{\\text{real}}$: TIPS real yield (continuously compounded)
-- $\\pi$: Inflation swap rate
+- $r_{\\text{real}}$: TIPS real yield (continuously compounded, decimal)
+- $\\pi$: Inflation swap rate (compounded annually, decimal)
 
-The arbitrage spread is:
+The nominal Treasury yield $y$ is also continuously compounded, so it is converted to
+annual compounding before the subtraction. The arbitrage spread is signed, in basis points:
+
 $$
-\\text{Arbitrage}_t = \\text{TIPS-implied RF}_t - \\text{Nominal Treasury}_t
+\\text{Arbitrage}_t = \\text{TIPS-implied RF}_t - 10000 \\times \\left( e^{y_t} - 1 \\right)
 $$
 
 ### Interpretation
@@ -72,6 +74,8 @@ for tenor in sorted(df_pd['unique_id'].unique()):
 # %%
 """
 ### Summary Statistics
+
+Signed spreads, all dates.
 """
 
 # %%
@@ -80,6 +84,19 @@ basis_stats = basis_wide.describe().T
 basis_stats['skewness'] = basis_wide.skew()
 basis_stats['kurtosis'] = basis_wide.kurtosis()
 print(basis_stats[['mean', 'std', 'min', 'max', 'skewness', 'kurtosis']].round(2).to_string())
+
+# %%
+"""
+### Comparison with Segmented Arbitrage
+
+Absolute spreads, January 2010 to February 2020, next to the numbers printed by
+Siriwardane, Sunderam and Wallen (HBS Working Paper 24-030, Table 1, p. 61). The paper
+has 35 more days for the 2-year, which implies that it carries the last swap quote
+forward. Here those days are missing.
+"""
+
+# %%
+print(pd.read_csv(BASE_DIR / "_output" / "tips_treasury_summary.csv", index_col=0).T.to_string())
 
 # %%
 """
@@ -128,7 +145,7 @@ plt.show()
 |----------|-------------|
 | unique_id | Tenor identifier (arb_2, arb_5, arb_10, arb_20) |
 | ds | Date |
-| y | Arbitrage spread in basis points |
+| y | Arbitrage spread in basis points, signed (positive: TIPS cheap) |
 
 ### Tenors
 

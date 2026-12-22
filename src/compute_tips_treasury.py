@@ -4,8 +4,15 @@ Compute TIPS-Treasury basis (arbitrage spread).
 The TIPS-implied risk-free rate is:
     tips_treas_{t}_rf = 1e4 * (exp(real_cc{t} + log(1 + inf_swap_{t}y)) - 1)
 
-The arbitrage spread is:
+The nominal Treasury yield is put on the same annual compounding:
+    nom_zc{t} = 1e4 * (exp(SVENY{t} / 100) - 1)
+
+The arbitrage spread, in basis points and signed, is:
     arb_{t} = tips_treas_{t}_rf - nom_zc{t}
+
+The Fed's yields are continuously compounded; inflation swap rates are compounded
+annually. A missing swap quote gives no spread: it is not carried forward (README,
+"Missing and doubtful quotes").
 """
 
 import sys

@@ -176,6 +176,7 @@ notebook_tasks = {
         "path": "./src/summary_basis_tips_treas_ipynb.py",
         "file_dep": [
             DATA_DIR / "ftsfr_tips_treasury_basis.parquet",
+            OUTPUT_DIR / "tips_treasury_summary.csv",
         ],
         "targets": [],
     },

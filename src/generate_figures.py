@@ -8,6 +8,15 @@ from settings import config
 DATA_DIR = config("DATA_DIR")
 OUTPUT_DIR = config("OUTPUT_DIR")
 
+# Siriwardane, Sunderam and Wallen, "Segmented Arbitrage", HBS Working Paper 24-030,
+# Table 1 (p. 61): daily absolute spreads in basis points, January 2010 to February 2020.
+SSW_TABLE_1 = {
+    "arb_2": [21, 23, 12, 0, 54, 0.968, "Jan-2010", "Feb-2020", 2541],
+    "arb_5": [19, 20, 8, 0, 56, 0.981, "Jan-2010", "Feb-2020", 2541],
+    "arb_10": [25, 25, 7, 1, 40, 0.976, "Jan-2010", "Feb-2020", 2541],
+    "arb_20": [26, 26, 8, 1, 47, 0.974, "Jan-2010", "Feb-2020", 2541],
+}
+
 
 def load_tips_treasury_data(
     file_path="/tips_treasury_implied_rf.parquet", filter_columns=True
@@ -64,7 +73,9 @@ def generate_summary_statistics(
     test_df, start_date=None, end_date=None, save_path=None
 ):
     """
-    Generate summary statistics for the TIPS-Treasury arbitrage data.
+    Generate summary statistics of the ABSOLUTE spreads, in basis points, next to the
+    numbers printed in Table 1 of Siriwardane, Sunderam and Wallen. Theirs cover January
+    2010 to February 2020, so the two compare only on those dates.
 
     Parameters:
         test_df (pd.DataFrame): DataFrame containing arbitrage data
@@ -98,19 +109,17 @@ def generate_summary_statistics(
     }
 
     for col in arb_cols:
-        series = df[col]
+        series = df[col].abs()
 
         ar1_val = ar1_coefficient(series)
-
-        min_val = max(0, series.min())
 
         stats = {
             "Mean": round(series.mean()),
             "p50": round(series.median()),
             "Std. Dev": round(series.std()),
-            "Min": round(min_val),
+            "Min": round(series.min()),
             "Max": round(series.max()),
-            "AR1": round(ar1_val, 3),  # Keep AR1 to 2 decimal places
+            "AR1": round(ar1_val, 3),
             "First": series.first_valid_index().strftime("%b-%Y")
             if not pd.isna(series.first_valid_index())
             else "N/A",
@@ -123,7 +132,12 @@ def generate_summary_statistics(
         col_name = col_name_map.get(col, col)
 
         summary[col_name] = pd.Series(stats)
+        if col in SSW_TABLE_1:
+            summary[f"{col_name} (SSW Table 1)"] = pd.Series(
+                SSW_TABLE_1[col], index=stats.keys()
+            )
 
+    summary.index.name = "Absolute spread (bps)"
     if save_path:
         summary.to_csv(save_path)
 
@@ -172,9 +186,11 @@ def plot_tips_treasury_spreads(
             )
         )
 
-    title_dates = f"({start_date[:4] if start_date else ''}-{end_date[:4] if end_date else ''})"
+    title = "TIPS-Treasury Arbitrage Spreads"
+    if start_date or end_date:
+        title += f" ({start_date[:4] if start_date else ''}-{end_date[:4] if end_date else ''})"
     fig.update_layout(
-        title=f"TIPS Treasury Arbitrage Spreads {title_dates}",
+        title=title,
         xaxis_title="Date",
         yaxis_title="Spread (bps)",
     )
