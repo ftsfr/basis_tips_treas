@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import chartbook
+from doit.exceptions import TaskFailed
 from doit.tools import run_once
 
 sys.path.insert(1, "./src/")
@@ -15,34 +16,17 @@ sys.path.insert(1, "./src/")
 
 # Bloomberg Terminal check - runs at module load time
 def _check_bloomberg_terminal():
-    """Check Bloomberg Terminal availability.
-
-    Supports:
-    - SKIP_BLOOMBERG=1 env var to skip pull without prompt (for batch/CI use)
-    - BLOOMBERG_TERMINAL_OPEN=1 env var to enable pull without prompt
-    - Interactive prompt: Enter=skip, y=pull, n/quit=exit
     """
-    # Check environment variables first (for non-interactive use)
-    if os.environ.get("SKIP_BLOOMBERG", "").lower() in ("true", "1", "yes"):
-        print("SKIP_BLOOMBERG detected, skipping Bloomberg pull...")
-        return False  # Skip pull, no prompt
-    if os.environ.get("BLOOMBERG_TERMINAL_OPEN", "").lower() in ("true", "1", "yes"):
-        print("BLOOMBERG_TERMINAL_OPEN=True detected, enabling Bloomberg pull...")
-        return True  # Pull enabled, no prompt
+    Pull from Bloomberg only when asked to: BLOOMBERG_TERMINAL_OPEN=1.
 
-    # Interactive prompt
-    # Nobody to answer (a script, CI): use the data on disk
-    if not sys.stdin.isatty():
-        print("Skipping Bloomberg pull, using existing data...")
-        return False
-    response = input("Bloomberg terminal open? [y/N/quit]: ").lower().strip()
-    if response in ('n', 'no', 'q', 'quit'):
-        raise SystemExit("Exiting.")
-    if response in ('y', 'yes'):
-        return True  # Pull enabled
-    # Default (Enter): skip pull but continue
-    print("Skipping Bloomberg pull, using existing data...")
-    return False
+    Without it, `doit` uses the Bloomberg data in _data and asks nothing. SKIP_BLOOMBERG=1
+    turns the pull off even when BLOOMBERG_TERMINAL_OPEN is set.
+    """
+
+    def is_set(name):
+        return os.environ.get(name, "").lower() in ("true", "1", "yes")
+
+    return is_set("BLOOMBERG_TERMINAL_OPEN") and not is_set("SKIP_BLOOMBERG")
 
 
 BLOOMBERG_AVAILABLE = _check_bloomberg_terminal()
@@ -75,6 +59,21 @@ def mv(from_path, to_path):
     else:
         command = f"move {from_path} {to_path}"
     return command
+
+
+def _use_bloomberg_data_on_disk(*files):
+    """The pull task of a run without a pull: nothing to do, or a clear stop if a file is missing."""
+    missing = [Path(file).name for file in files if not Path(file).exists()]
+    message = (
+        f"Not in _data: {', '.join(missing)}. This data comes from Bloomberg. Copy the files into "
+        "_data, or open the Bloomberg Terminal and pull them: "
+        "BLOOMBERG_TERMINAL_OPEN=1 uv run --extra bloomberg doit"
+    )
+    return {
+        "actions": [lambda: TaskFailed(message)] if missing else [],
+        "verbosity": 2,
+        "task_dep": ["config"],
+    }
 
 
 def task_config():
@@ -116,12 +115,7 @@ def task_pull_fed_tips_yield_curve():
 def task_pull_inflation_swaps():
     """Pull Treasury inflation swaps from Bloomberg."""
     if not BLOOMBERG_AVAILABLE:
-        # Skip pull task when Bloomberg is not available
-        return {
-            "actions": [],
-            "verbosity": 2,
-            "task_dep": ["config"],
-        }
+        return _use_bloomberg_data_on_disk(DATA_DIR / "treasury_inflation_swaps.parquet")
     return {
         "actions": ["python src/pull_bbg_treasury_inflation_swaps.py"],
         "file_dep": ["src/pull_bbg_treasury_inflation_swaps.py"],
