@@ -113,16 +113,17 @@ arbitrage conditions.
 ## Requirements
 
 - Bloomberg Terminal (for inflation swaps)
-- Python 3.10+
-- xbbg package
+- Python 3.12, which uv installs if it is missing
+- For a Bloomberg pull, `xbbg` 0.7.7 and Bloomberg's `blpapi`: run `uv run --extra bloomberg doit`
 
 ## Setup
 
 1. Ensure Bloomberg Terminal is running
-2. Install dependencies: `pip install -r requirements.txt`
-3. Run pipeline: `doit`
+2. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). On the first run it installs Python and every
+   package, at the versions in `uv.lock`
+3. Run pipeline: `uv run doit`
 
-`pytest src` runs the tests. They use made-up numbers and need no data and no network.
+`uv run pytest src` runs the tests. They use made-up numbers and need no data and no network.
 
 ## Academic References
 

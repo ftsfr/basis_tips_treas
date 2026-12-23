@@ -9,16 +9,16 @@ copyright = "2025"
 os_compatibility = [
     "Windows/Linux/MacOS (Bloomberg required for inflation swaps)",
 ]
-requires_chartbook = ">=0.6.0"
+requires_chartbook = ">=0.7.1.dev0"
 
 [scripts]
-build = "doit"
+build = "uv run doit"
 
 [notebooks.summary_basis_tips_treas]
 name = "summary_basis_tips_treas"
 description = "Summary statistics and visualization of TIPS-Treasury basis"
 path = "_output/summary_basis_tips_treas_ipynb.ipynb"
-publishable = true
+publish = true
 
 [dataframes.ftsfr_tips_treasury_basis]
 name = "ftsfr_tips_treasury_basis"
@@ -115,7 +115,7 @@ is compounded annually. All three are in decimals.
 [charts.tips_treasury_spreads]
 name = "TIPS-Treasury Spreads"
 description = "Time series of TIPS-Treasury arbitrage spreads by tenor"
-dataframe = "ftsfr_tips_treasury_basis"
+depends_on = ["dataframe/ftsfr_tips_treasury_basis"]
 path = "./_output/tips_treasury_spreads.html"
 tags = [
     "TIPS",
