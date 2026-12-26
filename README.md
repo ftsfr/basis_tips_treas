@@ -2,6 +2,8 @@
 
 Daily spread between the riskless rate implied by TIPS and the yield on nominal Treasuries, at 2, 5, 10 and 20 years, from July 2004 to May 2025.
 
+**Replication.** It replicates the TIPS-Treasury columns of Table 1 in Siriwardane, Sunderam and Wallen (2025): the mean, median, standard deviation, minimum and maximum match the published numbers to within rounding, at all four tenors (see the [replication notes](docs_src/replication_notes.md#comparison-with-the-paper)).
+
 ## What you get
 
 | File in `_data/` | Content |
