@@ -37,6 +37,9 @@ OUTPUT_DIR = BASE_DIR / "_output"
 DATAFRAME_DOCS = sorted(Path("docs_src/dataframes").glob("*.md"))
 OS_TYPE = "nix" if platform.system() != "Windows" else "windows"
 
+# A download that fails stops only the tasks that need it.
+DOIT_CONFIG = {"continue": True}
+
 
 
 ## Helpers for handling Jupyter Notebook tasks
@@ -92,7 +95,7 @@ def task_config():
 
 
 def task_pull_fed_yield_curve():
-    """Pull Fed zero-coupon Treasury yields."""
+    """Pull zero-coupon Treasury yields from the Federal Reserve (public)."""
     return {
         "actions": ["python src/pull_fed_yield_curve.py"],
         "file_dep": ["src/pull_fed_yield_curve.py"],
@@ -103,7 +106,7 @@ def task_pull_fed_yield_curve():
 
 
 def task_pull_fed_tips_yield_curve():
-    """Pull Fed zero-coupon TIPS yields."""
+    """Pull zero-coupon TIPS yields from the Federal Reserve (public)."""
     return {
         "actions": ["python src/pull_fed_tips_yield_curve.py"],
         "file_dep": ["src/pull_fed_tips_yield_curve.py"],
@@ -113,8 +116,8 @@ def task_pull_fed_tips_yield_curve():
     }
 
 
-def task_pull_inflation_swaps():
-    """Pull Treasury inflation swaps from Bloomberg."""
+def task_pull_bbg_inflation_swaps():
+    """Pull Treasury inflation swaps from Bloomberg (Bloomberg Terminal)."""
     if not BLOOMBERG_AVAILABLE:
         return _use_bloomberg_data_on_disk(DATA_DIR / "treasury_inflation_swaps.parquet")
     return {
@@ -138,7 +141,7 @@ def task_calc():
         ],
         "targets": [DATA_DIR / "tips_treasury_implied_rf.parquet"],
         "verbosity": 2,
-        "task_dep": ["pull_fed_yield_curve", "pull_fed_tips_yield_curve", "pull_inflation_swaps"],
+        "task_dep": ["pull_fed_yield_curve", "pull_fed_tips_yield_curve", "pull_bbg_inflation_swaps"],
     }
 
 
@@ -181,6 +184,7 @@ def task_test():
             *sorted(Path("src").glob("*.py")),
             *sorted(Path("tests").glob("*.py")),
             "chartbook.toml",
+            "dodo.py",
             *DATAFRAME_DOCS,
             DATA_DIR / "fed_yield_curve.parquet",
             DATA_DIR / "fed_tips_yield_curve.parquet",
