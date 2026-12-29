@@ -172,6 +172,23 @@ def task_generate_charts():
     }
 
 
+def task_test():
+    """Check the input data, the code and the finished dataset."""
+    return {
+        "actions": ["python -m pytest -q"],
+        "file_dep": [
+            *sorted(Path("src").glob("*.py")),
+            *sorted(Path("tests").glob("*.py")),
+            DATA_DIR / "fed_yield_curve.parquet",
+            DATA_DIR / "fed_tips_yield_curve.parquet",
+            DATA_DIR / "treasury_inflation_swaps.parquet",
+            DATA_DIR / "ftsfr_tips_treasury_basis.parquet",
+        ],
+        "verbosity": 2,
+        "task_dep": ["format"],
+    }
+
+
 notebook_tasks = {
     "summary_basis_tips_treas_ipynb": {
         "path": "./src/summary_basis_tips_treas_ipynb.py",

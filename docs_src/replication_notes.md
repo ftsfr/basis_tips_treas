@@ -82,6 +82,17 @@ the pattern: the range shrinks roughly in proportion to maturity, as a seasonal 
 level would. The yearly movement of `arb_2` is therefore not good evidence of a change in
 arbitrage conditions.
 
+## Tests
+
+`uv run pytest` checks three things. Tests that need the data are skipped if the files in `_data/` are missing.
+
+- **The code** (`test_compute_tips_treasury.py`, `test_misc_tools.py`): made-up yields and rates with known answers.
+- **The input** (`test_inputs.py`): the breakeven that the Fed posts equals the nominal minus the real yield, so
+  the two curves share units, days and tenors; known levels, such as the deflation priced in December 2008; that the
+  swaps move with the breakeven of the same day; and stale quotes.
+- **The output** (`test_outputs.py`): every number of Table 1; a second calculation on every day; the peak in
+  November and December 2008; TIPS cheap on nearly all days; the seasonal pattern; and jumps outside of the crisis.
+
 ## Papers
 
 ### Primary Papers
