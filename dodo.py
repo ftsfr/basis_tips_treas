@@ -159,23 +159,6 @@ def task_format():
     }
 
 
-def task_generate_charts():
-    """Generate charts for TIPS-Treasury basis."""
-    return {
-        "actions": ["python src/generate_figures.py"],
-        "file_dep": [
-            "src/generate_figures.py",
-            DATA_DIR / "tips_treasury_implied_rf.parquet",
-        ],
-        "targets": [
-            OUTPUT_DIR / "tips_treasury_spreads.html",
-            OUTPUT_DIR / "tips_treasury_summary.csv",
-        ],
-        "verbosity": 2,
-        "task_dep": ["calc"],
-    }
-
-
 def task_test():
     """Check the input data, the code and the finished dataset."""
     return {
@@ -236,6 +219,23 @@ def task_run_notebooks():
             "clean": True,
             "task_dep": ["format"],
         }
+
+
+def task_generate_charts():
+    """Generate charts for TIPS-Treasury basis."""
+    return {
+        "actions": ["python src/generate_figures.py"],
+        "file_dep": [
+            "src/generate_figures.py",
+            DATA_DIR / "tips_treasury_implied_rf.parquet",
+        ],
+        "targets": [
+            OUTPUT_DIR / "tips_treasury_spreads.html",
+            OUTPUT_DIR / "tips_treasury_summary.csv",
+        ],
+        "verbosity": 2,
+        "task_dep": ["calc"],
+    }
 
 
 def task_generate_pipeline_site():
