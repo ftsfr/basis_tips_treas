@@ -20,6 +20,11 @@ description = "Summary statistics and visualization of TIPS-Treasury basis"
 path = "_output/summary_basis_tips_treas_ipynb.ipynb"
 publish = true
 
+[notes.replication_notes]
+name = "Replication notes"
+description = "Method, comparisons with the papers or the source, and limits of the data"
+path = "./docs_src/replication_notes.md"
+
 [dataframes.ftsfr_tips_treasury_basis]
 name = "ftsfr_tips_treasury_basis"
 description = "Daily TIPS-Treasury arbitrage spreads for 4 tenors"
