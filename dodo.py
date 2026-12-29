@@ -34,6 +34,7 @@ BLOOMBERG_AVAILABLE = _check_bloomberg_terminal()
 BASE_DIR = chartbook.env.get_project_root()
 DATA_DIR = BASE_DIR / "_data"
 OUTPUT_DIR = BASE_DIR / "_output"
+DATAFRAME_DOCS = sorted(Path("docs_src/dataframes").glob("*.md"))
 OS_TYPE = "nix" if platform.system() != "Windows" else "windows"
 
 
@@ -179,6 +180,8 @@ def task_test():
         "file_dep": [
             *sorted(Path("src").glob("*.py")),
             *sorted(Path("tests").glob("*.py")),
+            "chartbook.toml",
+            *DATAFRAME_DOCS,
             DATA_DIR / "fed_yield_curve.parquet",
             DATA_DIR / "fed_tips_yield_curve.parquet",
             DATA_DIR / "treasury_inflation_swaps.parquet",
@@ -237,6 +240,7 @@ def task_generate_pipeline_site():
         "actions": ["chartbook docs build -f"],
         "file_dep": [
             "chartbook.toml",
+            *DATAFRAME_DOCS,
             *notebook_files,
             OUTPUT_DIR / "tips_treasury_spreads.html",
         ],
