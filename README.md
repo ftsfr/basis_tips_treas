@@ -17,6 +17,7 @@ Columns: `unique_id` (the tenor), `ds` (date) and `y` (spread).
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and a Bloomberg Terminal, open on the same computer.
 
 ```bash
+uv tool install chartbook-cli  # once, for every project
 git clone https://github.com/ftsfr/basis_tips_treas.git
 cd basis_tips_treas
 BLOOMBERG_TERMINAL_OPEN=1 uv run --extra bloomberg doit
